@@ -10,6 +10,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Descompactar projeto se enviado como ZIP único
+        run: |
+          if [ ! -f build.gradle.kts ]; then
+            ZIP_FILE=$(ls -1 *wa-extractor*.zip 2>/dev/null | head -n 1)
+            if [ -n "$ZIP_FILE" ]; then
+              python3 -m zipfile -e "$ZIP_FILE" .
+            fi
+          fi
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
