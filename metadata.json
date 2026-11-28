@@ -1,0 +1,6 @@
+{
+  "name": "WA Extractor Android — Protótipo Overlay & Arquitetura",
+  "description": "Estudo de viabilidade, protótipo interativo de interface sobreposta no WhatsApp oficial Android e código-fonte Kotlin completo.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

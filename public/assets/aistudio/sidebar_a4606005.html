@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WA GROUP EXTRACTOR</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Cabeçalho -->
+      <header class="app-header">
+        <div class="header-top">
+          <div class="brand-lockup">
+            <div class="brand-mark" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">WA GROUP EXTRACTOR</h1>
+              <div class="connection-line">
+                <span id="connDot" class="conn-dot"></span>
+                <span id="connText">Verificando sessão...</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <button id="btnRefreshHeader" type="button" class="btn btn-ghost" title="Atualizar grupos visíveis">
+              Atualizar
+            </button>
+            <button id="btnCloseSidebar" type="button" class="btn btn-ghost" title="Recolher painel">
+              Recolher
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navegação em Abas -->
+      <nav class="nav-tabs" aria-label="Seções do painel">
+        <button type="button" class="nav-tab is-active" data-tab="groups">
+          Grupos (<span id="tabGroupsCount" class="tabular-nums">0</span>)
+        </button>
+        <button type="button" class="nav-tab" data-tab="results">
+          Resultados (<span id="tabResultsCount" class="tabular-nums">0</span>)
+        </button>
+        <button type="button" class="nav-tab" data-tab="export">
+          Exportar
+        </button>
+      </nav>
+
+      <!-- Área Principal -->
+      <main class="main-scroll">
+        <!-- ABA 1: GRUPOS -->
+        <section id="panel-groups" class="tab-panel is-active">
+          <div class="surface-card">
+            <div class="section-header">
+              <h2 class="section-title">GRUPOS DISPONÍVEIS</h2>
+              <span class="section-meta tabular-nums">
+                <strong id="selectedGroupsBadge">0</strong> selecionado(s)
+              </span>
+            </div>
+
+            <div class="btn-row" style="margin-bottom: 8px;">
+              <button id="btnRefreshGroups" type="button" class="btn btn-primary btn-sm">
+                Atualizar Grupos
+              </button>
+              <button id="btnFilterWaGroups" type="button" class="btn btn-secondary btn-sm" title="Ativar a aba Grupos nativa do WhatsApp Web">
+                Aba "Grupos" WA
+              </button>
+              <button id="btnAutoScrollGroups" type="button" class="btn btn-secondary btn-sm" title="Rolar a lista lateral automaticamente para detectar todos os grupos">
+                Varrer Lista
+              </button>
+            </div>
+
+            <div class="btn-row" style="margin-bottom: 8px;">
+              <button id="btnReadActiveGroup" type="button" class="btn btn-navy btn-sm" style="flex: 1;">
+                Ler Contatos do Grupo Aberto
+              </button>
+              <button id="btnOpenGroupInfo" type="button" class="btn btn-secondary btn-sm" title="Abrir Dados do Grupo no WhatsApp Web">
+                Abrir Dados
+              </button>
+            </div>
+
+            <div id="scanDiagnostic" style="font-size: 11px; color: #64748b; margin-bottom: 8px;">
+              Aguardando leitura da lista de conversas...
+            </div>
+
+            <input
+              id="groupSearchInput"
+              type="search"
+              class="input-field"
+              placeholder="Buscar grupo por nome..."
+              aria-label="Buscar grupo por nome"
+            />
+
+            <div class="btn-row" style="margin-top: 8px;">
+              <button id="btnSelectAllGroups" type="button" class="btn btn-secondary btn-sm">
+                SELECIONAR TODOS
+              </button>
+              <button id="btnDeselectAllGroups" type="button" class="btn btn-secondary btn-sm">
+                DESMARCAR TODOS
+              </button>
+            </div>
+
+            <div id="groupListContainer" class="group-list">
+              <div class="empty-state">
+                Clique em <strong>Aba "Grupos" WA</strong> ou <strong>Varrer Lista</strong> para identificar os grupos no WhatsApp Web.
+              </div>
+            </div>
+          </div>
+
+          <!-- Ações de Processamento -->
+          <div class="surface-card">
+            <div class="section-header">
+              <h2 class="section-title">Processamento Autorizado</h2>
+              <span class="section-meta">Normalização + Deduplicação</span>
+            </div>
+            <div class="btn-row">
+              <button id="btnProcessSelected" type="button" class="btn btn-navy btn-full">
+                PROCESSAR GRUPOS SELECIONADOS
+              </button>
+              <button id="btnClearResults" type="button" class="btn btn-danger-outline btn-sm btn-full">
+                LIMPAR RESULTADOS
+              </button>
+            </div>
+          </div>
+
+          <!-- Leitura Transparente & Compatibilidade -->
+          <div class="notice-box">
+            <strong>Como capturar contatos de um grupo:</strong> Abra o grupo desejado no WhatsApp Web e clique em <strong>Abrir Dados</strong> (ou clique em <em>Ver tudo</em> na lista de participantes). Depois clique em <strong>Ler Contatos do Grupo Aberto</strong> para capturar todos os números visíveis no cabeçalho, mensagens e lista de participantes.
+          </div>
+
+          <!-- Vincular Dados Autorizados de Grupo (Opcional / Fallback transparente) -->
+          <details class="surface-card">
+            <summary style="cursor: pointer; font-weight: 600; font-size: 12px; color: #0f172a;">
+              Anexar contatos autorizados a um grupo selecionado
+            </summary>
+            <div style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;">
+              <label for="attachGroupSelect" style="font-size: 11px; color: #475569;">
+                Grupo de destino (entre os identificados):
+              </label>
+              <select id="attachGroupSelect" class="select-field"></select>
+              <textarea
+                id="attachContactsInput"
+                class="textarea-field"
+                placeholder="Cole linhas autorizadas (ex.: Nome - +55 11 99876-5432 ou um número por linha)..."
+              ></textarea>
+              <button id="btnAttachContacts" type="button" class="btn btn-secondary btn-sm">
+                Vincular ao Grupo Selecionado
+              </button>
+            </div>
+          </details>
+        </section>
+
+        <!-- ABA 2: RESULTADOS E CONTATOS -->
+        <section id="panel-results" class="tab-panel">
+          <!-- Métricas -->
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Grupos selecionados</div>
+              <div id="metricGroups" class="metric-value tabular-nums">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Registros processados</div>
+              <div id="metricProcessed" class="metric-value tabular-nums">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Números válidos</div>
+              <div id="metricValid" class="metric-value tabular-nums" style="color: #15803d;">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Números únicos</div>
+              <div id="metricUnique" class="metric-value tabular-nums" style="color: #1e3a8a;">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Duplicados removidos</div>
+              <div id="metricDuplicates" class="metric-value tabular-nums" style="color: #b45309;">0</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Inválidos / Revisão</div>
+              <div id="metricInvalid" class="metric-value tabular-nums" style="color: #b91c1c;">0</div>
+            </div>
+          </div>
+
+          <div class="surface-card" style="display: flex; align-items: center; justify-content: space-between;">
+            <span style="font-size: 12px; font-weight: 600;">Selecionados para exportação</span>
+            <strong id="metricExportSelected" class="tabular-nums" style="font-size: 15px; color: #1d4ed8;">0</strong>
+          </div>
+
+          <!-- Filtros e Busca -->
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <input
+              id="contactSearchInput"
+              type="search"
+              class="input-field"
+              placeholder="Pesquisar por número (+55...) ou nome..."
+              aria-label="Pesquisar contatos por número ou nome"
+            />
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              <select id="statusFilterSelect" class="select-field" aria-label="Filtrar por status">
+                <option value="all">Todos os status</option>
+                <option value="valid">Somente válidos</option>
+                <option value="duplicates">Somente duplicados</option>
+                <option value="review">Necessita revisão</option>
+                <option value="invalid">Somente inválidos</option>
+              </select>
+
+              <select id="groupFilterSelect" class="select-field" aria-label="Filtrar por grupo">
+                <option value="ALL">Todos os grupos</option>
+              </select>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnSelectAllContacts" type="button" class="btn btn-secondary btn-sm">
+                Selecionar todos
+              </button>
+              <button id="btnDeselectAllContacts" type="button" class="btn btn-secondary btn-sm">
+                Desmarcar
+              </button>
+              <button id="btnCopySelected" type="button" class="btn btn-primary btn-sm">
+                Copiar
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabela de Resultados -->
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 34px;">Sel.</th>
+                  <th>Telefone</th>
+                  <th>Grupo de origem</th>
+                  <th>Status</th>
+                  <th style="width: 34px;"></th>
+                </tr>
+              </thead>
+              <tbody id="contactsTableBody">
+                <tr>
+                  <td colspan="5" style="text-align: center; padding: 18px; color: #64748b;">
+                    Nenhum contato processado ainda. Selecione grupos e clique em PROCESSAR GRUPOS SELECIONADOS.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ABA 3: EXPORTAÇÃO -->
+        <section id="panel-export" class="tab-panel">
+          <!-- TXT -->
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="section-header" style="margin-bottom: 2px;">
+              <h2 class="section-title">Exportação TXT</h2>
+              <span class="section-meta">1 número/linha</span>
+            </div>
+
+            <label for="txtModeSelect" style="font-size: 11px; color: #475569;">Modo de exportação TXT</label>
+            <select id="txtModeSelect" class="select-field">
+              <option value="unique">Somente números únicos (padrão)</option>
+              <option value="selected">Todos os selecionados</option>
+              <option value="valid">Somente números válidos</option>
+              <option value="combined">Grupos combinados (selecionados)</option>
+              <option value="by_group">Um arquivo TXT por grupo</option>
+            </select>
+
+            <button id="btnExportTxt" type="button" class="btn btn-primary btn-full">
+              Exportar TXT (.txt)
+            </button>
+          </div>
+
+          <!-- XLSX -->
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="section-header" style="margin-bottom: 2px;">
+              <h2 class="section-title">Exportação Excel (XLSX)</h2>
+              <span class="section-meta">Texto preservando +</span>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnExportXlsxSimple" type="button" class="btn btn-navy btn-full">
+                EXPORTAÇÃO SIMPLES (.xlsx)
+              </button>
+              <button id="btnExportXlsxDetailed" type="button" class="btn btn-secondary btn-full">
+                EXPORTAÇÃO DETALHADA (.xlsx)
+              </button>
+            </div>
+            <div style="font-size: 11px; color: #64748b;">
+              Simples: coluna única <strong>Telefone</strong>. Detalhada: Telefone, Nome exibido, Grupo de origem e Status.
+            </div>
+          </div>
+
+          <!-- CSV -->
+          <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="section-header" style="margin-bottom: 2px;">
+              <h2 class="section-title">Exportação CSV (Excel)</h2>
+              <span class="section-meta">UTF-8 BOM</span>
+            </div>
+
+            <div class="btn-row">
+              <button id="btnExportCsvSimple" type="button" class="btn btn-secondary btn-sm" style="flex: 1;">
+                CSV Simples
+              </button>
+              <button id="btnExportCsvDetailed" type="button" class="btn btn-secondary btn-sm" style="flex: 1;">
+                CSV Detalhado
+              </button>
+            </div>
+          </div>
+
+          <div class="notice-box">
+            Todos os arquivos são gerados localmente no navegador. Nenhum contato é enviado para servidores externos.
+          </div>
+        </section>
+      </main>
+
+      <!-- Notificação -->
+      <div id="toastBar" class="toast-bar" role="status" aria-live="polite">
+        <span id="toastText"></span>
+      </div>
+    </div>
+
+    <script type="module" src="sidebar.js"></script>
+  </body>
+</html>

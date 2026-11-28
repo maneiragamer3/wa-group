@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "WA GROUP EXTRACTOR",
+  "version": "1.0.0",
+  "description": "Interface integrada ao WhatsApp Web para identificação de grupos, seleção, normalização (+55DDNUMERO), deduplicação e exportação local TXT, XLSX e CSV de contatos autorizados.",
+  "permissions": [
+    "storage",
+    "tabs",
+    "scripting",
+    "debugger"
+  ],
+  "host_permissions": [
+    "https://web.whatsapp.com/*"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "WA GROUP EXTRACTOR",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "sidebar.html",
+        "sidebar.js",
+        "style.css",
+        "modules/*.js",
+        "utils/*.js",
+        "export/*.js",
+        "icons/*.png"
+      ],
+      "matches": [
+        "https://web.whatsapp.com/*"
+      ]
+    }
+  ]
+}

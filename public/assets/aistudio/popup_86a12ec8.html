@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>WA GROUP EXTRACTOR</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body class="popup-body">
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+              <circle cx="9" cy="7" r="4"></circle>
+              <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+              <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">WA GROUP EXTRACTOR</h1>
+            <div class="connection-line">
+              <span id="popupConnDot" class="conn-dot"></span>
+              <span id="popupConnText">Verificando WhatsApp Web...</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="popup-content">
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 class="section-title">Painel Integrado</h2>
+          <span class="section-meta">WhatsApp Web</span>
+        </div>
+        <button id="btnOpenWhatsAppPanel" type="button" class="btn btn-primary btn-full">
+          Abrir / Alternar Painel no WhatsApp Web
+        </button>
+        <button id="btnPopupSync" type="button" class="btn btn-secondary btn-full">
+          Atualizar Grupos Visíveis
+        </button>
+      </div>
+
+      <div class="metrics-grid">
+        <div class="metric-box">
+          <div class="metric-label">Grupos em cache</div>
+          <div id="popupGroupsCount" class="metric-value tabular-nums">0</div>
+        </div>
+        <div class="metric-box">
+          <div class="metric-label">Contatos únicos</div>
+          <div id="popupUniqueCount" class="metric-value tabular-nums">0</div>
+        </div>
+      </div>
+
+      <div class="surface-card" style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="section-header" style="margin-bottom: 0;">
+          <h2 class="section-title">Exportação Rápida (Local)</h2>
+        </div>
+        <div class="btn-row">
+          <button id="btnQuickTxt" type="button" class="btn btn-secondary btn-sm" style="flex: 1;">
+            TXT Único
+          </button>
+          <button id="btnQuickXlsx" type="button" class="btn btn-navy btn-sm" style="flex: 1;">
+            XLSX Simples
+          </button>
+          <button id="btnQuickCsv" type="button" class="btn btn-secondary btn-sm" style="flex: 1;">
+            CSV
+          </button>
+        </div>
+      </div>
+
+      <div id="popupFeedback" style="font-size: 11px; color: #475569; min-height: 16px;"></div>
+    </main>
+
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>
